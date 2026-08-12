@@ -1,0 +1,65 @@
+name: Phylax verify
+
+on:
+  workflow_call:
+    inputs:
+      artifact-path:
+        description: Directory or lockfile to verify.
+        type: string
+        default: '.'
+      policy:
+        description: Named Phylax policy. Empty uses the organization default.
+        type: string
+        default: ''
+      fail-on:
+        description: Verdict that fails the job. block, warn or never.
+        type: string
+        default: block
+      upload-sarif:
+        description: Upload the report to GitHub code scanning.
+        type: boolean
+        default: true
+      runs-on:
+        description: Runner label.
+        type: string
+        default: ubuntu-latest
+    secrets:
+      api-token:
+        description: Phylax API token.
+        required: true
+    outputs:
+      verdict:
+        description: Strictest verdict across all artifacts.
+        value: ${{ jobs.verify.outputs.verdict }}
+      blocked-count:
+        description: Number of artifacts that returned BLOCK.
+        value: ${{ jobs.verify.outputs.blocked-count }}
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  verify:
+    runs-on: ${{ inputs.runs-on }}
+    outputs:
+      verdict: ${{ steps.phylax.outputs.verdict }}
+      blocked-count: ${{ steps.phylax.outputs.blocked-count }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: phylax
+        uses: phylax/action@v1
+        with:
+          api-token: ${{ secrets.api-token }}
+          artifact-path: ${{ inputs.artifact-path }}
+          policy: ${{ inputs.policy }}
+          fail-on: ${{ inputs.fail-on }}
+          format: sarif
+          output: phylax.sarif
+
+      - name: Upload SARIF
+        if: always() && inputs.upload-sarif
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: phylax.sarif

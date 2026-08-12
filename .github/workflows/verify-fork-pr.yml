@@ -1,0 +1,52 @@
+name: Phylax verify fork pull request
+
+on:
+  workflow_call:
+    inputs:
+      artifact-path:
+        type: string
+        default: '.'
+      policy:
+        type: string
+        default: ''
+      fail-on:
+        type: string
+        default: block
+      runs-on:
+        type: string
+        default: ubuntu-latest
+    secrets:
+      api-token:
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  verify:
+    runs-on: ${{ inputs.runs-on }}
+    steps:
+      - name: Check out the base commit, never the fork head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Fetch the pull request lockfiles only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr diff "$PR_NUMBER" --name-only \
+            | grep -E '(package-lock\.json|npm-shrinkwrap\.json|requirements\.txt)$' \
+            > changed-manifests.txt || true
+          cat changed-manifests.txt
+
+      - uses: phylax/action@v1
+        with:
+          api-token: ${{ secrets.api-token }}
+          artifact-path: ${{ inputs.artifact-path }}
+          policy: ${{ inputs.policy }}
+          fail-on: ${{ inputs.fail-on }}
+          format: none
