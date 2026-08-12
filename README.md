@@ -16,7 +16,7 @@ on:
 
 jobs:
   phylax:
-    uses: phylax/workflows/.github/workflows/verify.yml@v1
+    uses: praxi-labs/phylax-workflows/.github/workflows/verify.yml@v1
     secrets:
       api-token: ${{ secrets.PHYLAX_API_TOKEN }}
 ```
@@ -52,7 +52,7 @@ on:
 
 jobs:
   phylax:
-    uses: phylax/workflows/.github/workflows/verify-fork-pr.yml@v1
+    uses: praxi-labs/phylax-workflows/.github/workflows/verify-fork-pr.yml@v1
     secrets:
       api-token: ${{ secrets.PHYLAX_API_TOKEN }}
 ```
@@ -64,7 +64,7 @@ jobs:
 Pin to a tag rather than a branch. A reusable workflow runs with your secrets, so an unpinned reference means whatever lands on the default branch runs with them next time.
 
 ```yaml
-uses: phylax/workflows/.github/workflows/verify.yml@v1
+uses: praxi-labs/phylax-workflows/.github/workflows/verify.yml@v1
 ```
 
 ## License
