@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  workflows:
+    name: Workflows
+    uses: praxi-labs/ci/.github/workflows/workflow-lint.yml@v1
+    permissions:
+      contents: read
+      security-events: write
