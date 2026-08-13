@@ -46,7 +46,7 @@ jobs:
       verdict: ${{ steps.phylax.outputs.verdict }}
       blocked-count: ${{ steps.phylax.outputs.blocked-count }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - id: phylax
         uses: praxi-labs/phylax-action@v0

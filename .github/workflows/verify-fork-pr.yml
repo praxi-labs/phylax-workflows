@@ -28,7 +28,7 @@ jobs:
     runs-on: ${{ inputs.runs-on }}
     steps:
       - name: Check out the base commit, never the fork head
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
