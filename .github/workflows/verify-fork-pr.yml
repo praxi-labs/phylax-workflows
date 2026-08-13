@@ -43,7 +43,7 @@ jobs:
             > changed-manifests.txt || true
           cat changed-manifests.txt
 
-      - uses: praxi-labs/phylax-action@v1
+      - uses: praxi-labs/phylax-action@v0
         with:
           api-token: ${{ secrets.api-token }}
           artifact-path: ${{ inputs.artifact-path }}
